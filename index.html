@@ -23,6 +23,16 @@ a{color:inherit}
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y}
 /* trik gooey: blur lalu kontras tinggi menyatukan bentuk hitam; lapisan lighten mewarnainya biru */
 .goo{position:absolute;inset:0;filter:url(#goo)}
+/* pedang emas di latar (desain sendiri), di belakang cairan */
+.sword{position:absolute;left:50%;top:3svh;height:94svh;aspect-ratio:120/800;translate:-50% 0;pointer-events:none;opacity:.42;transform-origin:50% 70%;will-change:transform,filter;filter:drop-shadow(0 0 calc(12px + var(--g,0) * 28px) rgba(255,196,90,.6));transition:opacity .4s}
+:root[data-theme=dark] .sword{opacity:.8;filter:drop-shadow(0 0 calc(20px + var(--g,0) * 36px) rgba(255,196,90,.75))}
+.sword svg{width:100%;height:100%;display:block;overflow:visible}
+.sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.spark{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#ffd977;box-shadow:0 0 8px 2px rgba(255,200,90,.7);opacity:0;animation:rise linear infinite}
+:root[data-theme=light] .spark{background:#e2b240;box-shadow:0 0 6px 1px rgba(226,178,64,.6)}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}100%{transform:translate(var(--dx),-95svh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.spark{display:none}}
+
 .goo canvas{position:absolute;inset:0;width:100%;height:100%}
 /* latar foto/video opsional (CONFIG.background) */
 .media{position:fixed;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}
@@ -68,6 +78,25 @@ h2{margin:0 0 16px;font:900 clamp(28px,3.6vw,40px)/1 Rubik,sans-serif;color:var(
 <body>
 <header class="hero" id="hero">
   <h1 class="sr" id="name">rafael</h1>
+  <div class="sparks" id="sparks" aria-hidden="true"></div>
+  <div class="sword" id="sword" aria-hidden="true"><svg viewBox="0 0 120 800">
+    <defs>
+      <linearGradient id="swBlade" x1="0" x2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset=".48" stop-color="#f1d27a"/><stop offset=".52" stop-color="#c9952e"/><stop offset="1" stop-color="#f7e3a0"/></linearGradient>
+      <linearGradient id="swGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#d7a23a"/><stop offset="1" stop-color="#8f6416"/></linearGradient>
+      <radialGradient id="swGem"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffd25e"/><stop offset="1" stop-color="#b9781a"/></radialGradient>
+    </defs>
+    <path d="M60 14 L74 96 L73 548 L47 548 L46 96 Z" fill="url(#swBlade)"/>
+    <path d="M60 120 L60 520" stroke="#b8862a" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path d="M60 14 L74 96 L60 84 L46 96 Z" fill="#fffaf0" opacity=".55"/>
+    <path d="M4 552 C30 536 46 546 60 548 C74 546 90 536 116 552 C96 556 78 566 60 568 C42 566 24 556 4 552 Z" fill="url(#swGold)"/>
+    <circle cx="8" cy="551" r="6" fill="url(#swGold)"/><circle cx="112" cy="551" r="6" fill="url(#swGold)"/>
+    <circle cx="60" cy="556" r="9" fill="url(#swGem)" stroke="#8f6416" stroke-width="1.5"/>
+    <rect x="52" y="568" width="16" height="120" rx="5" fill="#6b4a12"/>
+    <path d="M52 580 L68 592 M52 598 L68 610 M52 616 L68 628 M52 634 L68 646 M52 652 L68 664 M52 670 L68 682" stroke="#d7a23a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 688 L76 688 L70 698 L50 698 Z" fill="url(#swGold)"/>
+    <circle cx="60" cy="716" r="16" fill="url(#swGold)"/>
+    <circle cx="60" cy="716" r="7" fill="url(#swGem)"/>
+  </svg></div>
   <div class="goo" aria-hidden="true"><canvas id="ink"></canvas></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="gooBlur" in="SourceGraphic" stdDeviation="8"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -15"/></filter></svg>
   <div class="ui">
@@ -319,6 +348,20 @@ hero.addEventListener("pointerdown", e => {
 });
 
 // --- tombol magnet ---
+// partikel emas melayang naik di sekitar pedang
+{
+  const box = $("sparks");
+  for (let i = 0; i < 22; i++) {
+    const sp = document.createElement("span"); sp.className = "spark";
+    sp.style.left = (50 + (Math.random() - 0.5) * 46).toFixed(1) + "%";
+    sp.style.setProperty("--dx", ((Math.random() - 0.5) * 80).toFixed(0) + "px");
+    sp.style.animationDuration = (7 + Math.random() * 7).toFixed(1) + "s";
+    sp.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+    const z = 0.5 + Math.random(); sp.style.width = sp.style.height = (4 * z).toFixed(1) + "px";
+    box.appendChild(sp);
+  }
+}
+const sword = { el: $("sword"), tilt: 0, glow: 0 };
 const pills = [...document.querySelectorAll(".pill")].map(el => ({ el, ox: 0, oy: 0 }));
 
 function frame(now) {
@@ -390,6 +433,14 @@ function frame(now) {
     const x = ava.x + ava.ox, y = ava.y + ava.oy;
     ava.el.style.transform = `translate(${(x - ava.d / 2).toFixed(1)}px,${(y - ava.d / 2).toFixed(1)}px) rotate(${ava.rot.toFixed(3)}rad)`;
     ctx.beginPath(); ctx.arc(x, y, ava.d / 2 + 7 * SZ + 3, 0, 6.2832); ctx.fill();
+  }
+  // pedang: miring pelan ke arah kursor, cahayanya membesar saat kursor dekat
+  if (!reduce) {
+    const t = Math.max(-1, Math.min(1, (head.x - W / 2) / (W / 2))) * 7;
+    const near = Math.max(0, 1 - Math.hypot(head.x - W / 2, head.y - H / 2) / (Math.min(W, H) * 0.6));
+    sword.tilt += (t - sword.tilt) * 0.05; sword.glow += (near - sword.glow) * 0.08;
+    sword.el.style.transform = `rotate(${sword.tilt.toFixed(2)}deg)`;
+    sword.el.style.setProperty("--g", sword.glow.toFixed(2));
   }
   // tombol: ditarik ke kursor, gumpalan cairan di bawahnya
   const hr = hero.getBoundingClientRect();
